@@ -1,0 +1,52 @@
+{
+  "crc_alignment": [
+    {
+      "group": "Full panel",
+      "crc_nc_front": 0.04443977963246626,
+      "jack_se_front": 0.0014469207401066246,
+      "crc_nc_calendar": 0.060486927759949564,
+      "jack_se_calendar": 0.0024156088713017756,
+      "crc_raw_front": 0.14412781482428458,
+      "crc_raw_calendar": 0.1801558689060759,
+      "above_thr_calendar": false
+    },
+    {
+      "group": "OECD",
+      "crc_nc_front": 0.04884822027113243,
+      "jack_se_front": 0.010407882534310103,
+      "crc_nc_calendar": 0.07156310904273055,
+      "jack_se_calendar": 0.013555894870239853,
+      "crc_raw_front": 0.10994430538781111,
+      "crc_raw_calendar": 0.1401491475226993,
+      "above_thr_calendar": false
+    },
+    {
+      "group": "Non-OECD non-SSA",
+      "crc_nc_front": 0.047596193434058624,
+      "jack_se_front": 0.002718586336245998,
+      "crc_nc_calendar": 0.06116464609412181,
+      "jack_se_calendar": 0.0030938205112136003,
+      "crc_raw_front": 0.1578249578296657,
+      "crc_raw_calendar": 0.19404514710191287,
+      "above_thr_calendar": false
+    },
+    {
+      "group": "SSA",
+      "crc_nc_front": 0.04649059598895513,
+      "jack_se_front": 0.002612702045356236,
+      "crc_nc_calendar": 0.06965871904695561,
+      "jack_se_calendar": 0.006525819339589761,
+      "crc_raw_front": 0.15009292661885884,
+      "crc_raw_calendar": 0.19434243314098454,
+      "above_thr_calendar": false
+    }
+  ],
+  "floor_contrast": {
+    "contrast": "noise_floor SSA minus non-OECD",
+    "point": 0.031353116481573295,
+    "bootstrap_mean": 0.02817873630940678,
+    "ci_lo": -0.026013118253124665,
+    "ci_hi": 0.08352361042530927,
+    "excludes_zero": false
+  }
+}

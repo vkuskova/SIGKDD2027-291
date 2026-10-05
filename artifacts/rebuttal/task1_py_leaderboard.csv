@@ -1,0 +1,3 @@
+entry,acc4,acc4_T15,acc_het,acc_het_T15
+"PY (protocol, median thr)",0.9925,0.95,0.999375,1.0
+"PY (native, Bonferroni 5%)",0.71,0.48,0.713125,0.5

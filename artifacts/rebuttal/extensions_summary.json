@@ -1,0 +1,59 @@
+{
+  "e4_py": [
+    {
+      "entry": "PY (protocol, median thr)",
+      "acc4": 0.9925,
+      "acc4_T15": 0.95,
+      "acc_het": 0.999375,
+      "acc_het_T15": 1.0
+    },
+    {
+      "entry": "PY (native, Bonferroni 5%)",
+      "acc4": 0.71,
+      "acc4_T15": 0.48,
+      "acc_het": 0.713125,
+      "acc_het_T15": 0.5
+    }
+  ],
+  "e3_linear": {
+    "label_balance": 0.4083333333333333,
+    "leaderboard": [
+      {
+        "statistic": "snr",
+        "auc_win_linear": 0.91,
+        "auc_win_neural": 0.904
+      },
+      {
+        "statistic": "tc_x_snr",
+        "auc_win_linear": 0.908,
+        "auc_win_neural": 0.787
+      },
+      {
+        "statistic": "bv_nc",
+        "auc_win_linear": 0.718,
+        "auc_win_neural": 0.828
+      },
+      {
+        "statistic": "cv_margin",
+        "auc_win_linear": 0.963,
+        "auc_win_neural": 0.827
+      }
+    ]
+  },
+  "e6_unbalanced": {
+    "overall": 0.5,
+    "per_cell": {
+      "A": 1.0,
+      "B": 1.0,
+      "C": 0.0,
+      "D": 0.0
+    },
+    "overall_end_aligned": 0.97,
+    "per_cell_end": {
+      "A": 1.0,
+      "B": 1.0,
+      "C": 0.88,
+      "D": 1.0
+    }
+  }
+}
