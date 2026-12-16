@@ -1,18 +1,32 @@
 # When Do Hierarchical Models Work in Panel Time Series?
 ## A Noise-Corrected Diagnostic and Validation Benchmark
 
-Reproducibility repository for a KDD 2027 Datasets & Benchmarks
-submission. Code is MIT-licensed (see LICENSE). Every number in
-the paper traces to a named file in `artifacts/`, produced by a
-single canonical run of one script in `code/`. Every number in the
-response to reviewers traces the same way to `artifacts/rebuttal/`.
+Reproducibility repository for the KDD 2027 Datasets & Benchmarks
+paper (accepted; camera-ready). Code is MIT-licensed (see LICENSE).
+Every number in the paper traces to a named file in `artifacts/`,
+produced by a single canonical run of one script in `code/`. Every
+number in the response to reviewers traces the same way to
+`artifacts/rebuttal/`, and every number added for the camera-ready
+(the second panel's estimator outcomes and their bootstrap
+intervals) to `artifacts/camera_ready/`.
+
+`supplement/` holds the supplementary material referenced from the
+paper: proofs of the three propositions, per-condition and per-cell
+Task 1 accuracies, the two-target Task 2 leaderboard, additional
+democracy-panel tables and the decomposition figure, the mixed-panel
+per-arm table and figures, and the full second-panel contrast table.
+
+Archived release: https://doi.org/10.5281/zenodo.XXXXXXX
+(replace with the DOI assigned to the camera-ready release).
 
 ## Layout
 ```
-code/             eleven self-contained scripts (run order below):
-                  seven for the paper, four for the response
+code/             thirteen self-contained scripts (run order below):
+                  seven for the paper, four for the response,
+                  two for the camera-ready; plus sha256_manifest.py
 frozen_inputs/    frozen upstream artifacts (provenance below)
 artifacts/        canonical outputs, one folder per study
+supplement/       supplementary material (tex + pdf)
 ```
 
 ## Artifacts -> paper map
@@ -40,7 +54,20 @@ rebuttal/          response to reviewers (scripts 8-11):
                    alignment; SSA vs non-OECD floor contrast
   second_panel_diagnostics.csv, second_panel_exclusions.csv,
   second_panel_summary.json
-                   second real panel (realized volatility)
+                   second real panel (realized volatility),
+                   diagnostics (paper Sec 6.3)
+camera_ready/second_panel/   (scripts 12-13; paper Sec 6.3, Table 4)
+  manifest.json    configuration + SHA-256 of module, data, code
+  runs/<scale>_seed<seed>.csv
+                   per-unit held-out MSE, one file per (scale, seed)
+  runs/<scale>_seed<seed>_dates.csv
+                   per-date squared errors, every unit/arm
+  second_panel_estimator_results.csv   48-row concatenation
+  second_panel_estimator_summary.json  per-scale means, win rates,
+                   registered-prediction check
+  bootstrap_contrasts.csv, bootstrap_summary.json
+                   synchronized block-bootstrap contrasts
+                   (supplement Table S8)
 ```
 
 ## Run order and runtimes (Google Colab; set RECAL_BASE to run locally against this repo's layout)
@@ -99,6 +126,33 @@ reproducing canonical values before computing anything new):
     canonical val_base statistics. Requires the panel file; see
     provenance below)
 
+Camera-ready (run after 11; the registered prediction of the
+response to reviewers, outcome reported as found):
+
+12. `camera_ready_second_panel.py`  GPU (T4) ~25 min -> camera_ready/
+    (the four frozen estimator families, hnavar_joint_final.py
+    unmodified, on the realized-volatility panel as is and
+    cross-sectionally demeaned; last 10% of each series held out,
+    rolling one-step forecasts; seeds 42/123/7, random state reset
+    per estimator family identically in both arms; 63 trained
+    models. Gates: panel integrity (8 units x 2,615 dates, shared
+    calendar), finite parameters after every fit, finite
+    predictions, a configuration manifest with SHA-256 of module,
+    data and estimator code that must match before any cached run
+    is reused, and a 48-row completeness check before summarizing.
+    Note on N=1: the module's L1 terms on off-diagonal
+    contributions are vacuous for a one-variable panel; checkpoint
+    selection uses held-out MSE and is unaffected)
+13. `camera_ready_bootstrap.py`  CPU seconds -> camera_ready/
+    (synchronized moving-block bootstrap over the 262 holdout
+    dates, 10,000 draws, block lengths 5/16/30, same blocks for
+    every unit, seed, scale and arm. Gate: per-date losses
+    reproduce the summary MSEs to 1e-9. CIRCULAR=True switches to
+    circular blocks; the run of record uses moving blocks)
+
+`sha256_manifest.py` regenerates `sha256_manifest.txt` over the
+repository tree (clone in Colab, hash, download, upload).
+
 Note on gate tolerances: dispersion statistics are checked to
 1e-9; the dependence index, which accumulates thousands of
 pairwise correlations, is checked to 1e-7, since its last bits
@@ -117,13 +171,15 @@ statistics must report a nested or split-half audit
 weighted DL, REML, unweighted moment correction (reference),
 Pesaran-Yamagata calibrated (pooled-median threshold on the mean
 adjusted statistic) and native (Bonferroni 5% test); Task 2:
-CV-linear selector, pre-fit SNR (reference), each scored against
-two targets (neural and linear family).
+CV-linear selector, pre-fit SNR (reference), Tc x SNR, BV_nc, each
+scored against two targets (neural and linear family).
 
 Known failure mode (unbalanced panels): when units differ in
 length and share a calendar end, front-aligned residual pairs
 hide a common factor. Compute the dependence index on
-calendar-aligned pairs (script 10 implements this).
+calendar-aligned pairs (script 10 implements this; the paper's
+recipe, Appendix B, now states it as a rule). Practitioner rules
+for the borderline cases are in paper Section 8.4.
 
 ## Frozen inputs and provenance
 - `HDL_merged_notdev_selected.csv`: V-Dem-derived panel, 18,604
@@ -150,12 +206,15 @@ calendar-aligned pairs (script 10 implements this).
   redistribution rights will be confirmed with the source before
   any data release. Obtain it from that source and place it at
   `data/rv_dataset.csv` under RECAL_BASE (wide format: first
-  column a time index, one column per index).
+  column a time index, one column per index). Scripts 11 and 12
+  read it from there; the per-date losses released under
+  `camera_ready/second_panel/runs/` are derived outputs, not the
+  series.
 
 ## Determinism and verification
 All synthetic generation is seeded (documented condition-seed
 formulas); the mixed-panel study seeds torch and is reproducible
-across processes. Scripts 3, 7, and 8-11 embed hard verification
+across processes. Scripts 3, 7, and 8-13 embed hard verification
 gates against frozen/canonical artifacts and abort on mismatch.
 `sha256_manifest.txt` lists checksums for every file present at
 assembly.

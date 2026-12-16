@@ -1,0 +1,38 @@
+{
+  "K": 1,
+  "H": 32,
+  "EP_JOINT": 600,
+  "EP_WARMUP": 50,
+  "EP_POOL": 400,
+  "EP_COLD": 400,
+  "LR": 0.0003,
+  "LR_TAU": 0.003,
+  "VAL_FRAC": 0.1,
+  "HOLD_FRAC": 0.1,
+  "SEEDS": [
+    42,
+    123,
+    7
+  ],
+  "SCALES": [
+    "raw",
+    "demeaned"
+  ],
+  "SP_LOG": true,
+  "C": 8,
+  "T": 2615,
+  "T_train": 2353,
+  "units": [
+    ".FCHI",
+    ".FTSE",
+    ".GDAXI",
+    ".HSI",
+    ".KS11",
+    ".N225",
+    ".OMXSPI",
+    ".SPX"
+  ],
+  "module_sha256": "0723fa0d01543978d4a513da6d3772bad3b5d0dcdd69fcd0ccc02160815ca187",
+  "data_sha256": "9f6065e3ac046a1a18512668fa71457dba5dc51bc1cb6e802a1441cd96a0098c",
+  "code_sha256": "0472ad931a2d30fda8e3336705a153f25e815550e89576b03d6eb61678f0f39e"
+}

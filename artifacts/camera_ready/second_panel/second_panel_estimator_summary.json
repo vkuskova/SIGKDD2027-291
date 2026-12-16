@@ -1,0 +1,89 @@
+{
+  "config": {
+    "K": 1,
+    "H": 32,
+    "EP_JOINT": 600,
+    "EP_WARMUP": 50,
+    "EP_POOL": 400,
+    "EP_COLD": 400,
+    "LR": 0.0003,
+    "LR_TAU": 0.003,
+    "VAL_FRAC": 0.1,
+    "HOLD_FRAC": 0.1,
+    "SEEDS": [
+      42,
+      123,
+      7
+    ],
+    "SCALES": [
+      "raw",
+      "demeaned"
+    ],
+    "SP_LOG": true,
+    "C": 8,
+    "T": 2615,
+    "T_train": 2353,
+    "units": [
+      ".FCHI",
+      ".FTSE",
+      ".GDAXI",
+      ".HSI",
+      ".KS11",
+      ".N225",
+      ".OMXSPI",
+      ".SPX"
+    ],
+    "module_sha256": "0723fa0d01543978d4a513da6d3772bad3b5d0dcdd69fcd0ccc02160815ca187",
+    "data_sha256": "9f6065e3ac046a1a18512668fa71457dba5dc51bc1cb6e802a1441cd96a0098c",
+    "code_sha256": "0472ad931a2d30fda8e3336705a153f25e815550e89576b03d6eb61678f0f39e"
+  },
+  "per_scale": {
+    "raw": {
+      "n_unit_seed": 24,
+      "tau2_learned": 2.0572310288747153,
+      "mse_pool_A": 0.08860091676787611,
+      "mse_pool_B": 0.10551628426231023,
+      "mse_hnavar": 0.09156510233916237,
+      "mse_cold": 0.08820600464991794,
+      "gap_hn_vs_poolB": -0.013951181923147857,
+      "win_hn_vs_poolB": 0.7083333333333334,
+      "gap_hn_vs_poolA": 0.0029641855712862672,
+      "win_hn_vs_poolA": 0.5,
+      "cross_seed_sd_win_hn_vs_poolB": 0.07216878364870323
+    },
+    "demeaned": {
+      "n_unit_seed": 24,
+      "tau2_learned": 1.100481430689494,
+      "mse_pool_A": 0.08210243639228006,
+      "mse_pool_B": 0.08425736798055888,
+      "mse_hnavar": 0.08263189460687481,
+      "mse_cold": 0.08399665591721794,
+      "gap_hn_vs_poolB": -0.001625473373684061,
+      "win_hn_vs_poolB": 0.375,
+      "gap_hn_vs_poolA": 0.000529458214594754,
+      "win_hn_vs_poolA": 0.625,
+      "cross_seed_sd_win_hn_vs_poolB": 0.0,
+      "mse_pool_A_oracle_factor": 0.04729220918107472,
+      "mse_pool_B_oracle_factor": 0.049020908946444904,
+      "mse_hnavar_oracle_factor": 0.04755092064417795,
+      "mse_cold_oracle_factor": 0.04864687202155853,
+      "factor_mse": 0.03491570097314991,
+      "mse_common_mean_only": 0.10331653575190847
+    }
+  },
+  "registered_prediction": {
+    "deltas_do_not_pay_raw": false,
+    "deltas_do_not_pay_demeaned": false,
+    "demeaned_poolA_beats_demeaned_hnavar": true,
+    "demeaned_poolA_beats_demeaned_cold": true,
+    "demeaned_poolA_beats_raw_hnavar": true,
+    "demeaned_poolA_beats_raw_cold": true,
+    "demeaned_poolA_beats_raw_poolA": true,
+    "demeaned_poolA_minus_raw_poolA": -0.006498480375596055,
+    "best_arm_overall": {
+      "scale": "demeaned",
+      "estimator": "pool_A",
+      "mse": 0.08210243639228006
+    }
+  }
+}

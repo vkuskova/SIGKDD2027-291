@@ -1,0 +1,495 @@
+% ============================================================
+% SUPPLEMENTARY MATERIAL for KDD 2027 D&B #291 (camera-ready)
+% Released with the code; not part of the ACM proceedings PDF.
+% BUILD: acmart.cls + ACM-Reference-Format.bst + references.bib
+% + the four figure PNGs next to this file.
+% ============================================================
+\documentclass[manuscript,nonacm,screen]{acmart}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\iid}{i.i.d.}
+\newcommand{\pool}{{\mathrm{pool}}}
+\newcommand{\BV}{\mathrm{BV}}
+\newcommand{\BVnc}{\mathrm{BV}_{\mathrm{nc}}}
+\newcommand{\CRC}{\mathrm{CRC}}
+\newcommand{\CRCnc}{\mathrm{CRC}_{\mathrm{nc}}}
+\newcommand{\SNR}{\mathrm{SNR}}
+\newcommand{\Tc}{T_c}
+\newcommand{\hetscale}{\eta}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\settopmatter{printacmref=false}
+\begin{document}
+\title{Supplementary Material for ``When Do Hierarchical Models Work
+in Panel Time Series? A Noise-Corrected Diagnostic and Validation
+Benchmark''}
+\author{Valentina V. Kuskova}
+\affiliation{\institution{Lucy Family Institute for Data \& Society, University of Notre Dame}\city{Notre Dame}\state{Indiana}\country{USA}}
+\author{Dmitry Zaytsev}
+\affiliation{\institution{Lucy Family Institute for Data \& Society, University of Notre Dame}\city{Notre Dame}\state{Indiana}\country{USA}}
+\author{Michael Coppedge}
+\affiliation{\institution{Department of Political Science, University of Notre Dame}\city{Notre Dame}\state{Indiana}\country{USA}}
+\maketitle
+
+This supplement accompanies the KDD~2027 Datasets and Benchmarks
+paper of the same title and is released with the code at
+\url{https://github.com/vkuskova/SIGKDD2027-291/}. Section and
+table numbers prefixed by ``S'' refer to this document; unprefixed
+references are to the main text. Every number traces to a named
+artifact in the repository, given in a comment at each table.
+
+\section{Proofs of the Propositions}
+\label{s:proofs}
+
+
+Throughout, the DGP is a heterogeneous linear VAR:
+$y_{c,t} = A_c y_{c,t-1} + \varepsilon_{c,t}$, where $A_c = A_\pool +
+\Delta_c$ with $\Delta_c$ \iid\ across units, mean zero,
+$\varepsilon_{c,t} \sim \N(0, \sigma^2 I)$ \iid, and every unit
+stationary with spectral radius uniformly bounded below one. Let
+$\Gamma_c = \E[\,y_{c,t-1} y_{c,t-1}^\top \mid A_c\,]$ denote unit
+$c$'s stationary lag covariance, a deterministic function of
+$A_c$. All three results are motivation for the regime structure
+the diagnostic targets, under idealized assumptions stated
+explicitly; none is a guarantee about the neural instrument.
+
+\begin{proposition}[Pooled pseudo-true limit]
+\label{sthm:consistency}
+Assume in addition finite fourth moments of $y_{c,t}$ uniformly
+over the support of $A_c$ and $\E[\Gamma_c] \succ 0$. Let
+$\hat{A}_\pool^{(C)}$ be the pooled least-squares estimator on
+$C$ units of common length $T$. Then, as $C \to \infty$ with $T$
+fixed,
+\begin{equation}
+  \hat{A}_\pool^{(C)} - A^* = O_p(C^{-1/2}),
+  \qquad
+  (A^*)^\top = \E[\Gamma_c]^{-1}\,\E[\Gamma_c A_c^\top].
+  \label{seq:pseudotrue}
+\end{equation}
+In general $A^* \neq A_\pool$: the limit is a
+covariance-weighted average of the unit dynamics, and since
+$\Gamma_c$ depends on $A_c$, the weighting does not cancel the
+zero-mean perturbation, i.e.\
+$\E[\Gamma_c \Delta_c^\top] \neq 0$ in general. $A^* = A_\pool$
+holds under additional conditions, e.g.\ if $\Gamma_c$ is
+independent of $\Delta_c$; and $A^* \to A_\pool$ as the
+perturbation scale tends to zero, by continuity of
+$\Gamma_c$ in $A_c$ on the stationary region.
+\end{proposition}
+
+\begin{proof}
+Write the pooled least-squares estimator as
+\begin{align*}
+(\hat A^{(C)})^\top
+  &= \Bigl(\tfrac{1}{C}\textstyle\sum_c \hat S_c\Bigr)^{-1}
+     \Bigl(\tfrac{1}{C}\textstyle\sum_c \hat M_c\Bigr),\\
+\hat S_c &= \tfrac{1}{T}\textstyle\sum_t y_{c,t-1}y_{c,t-1}^\top,
+\qquad
+\hat M_c = \tfrac{1}{T}\textstyle\sum_t y_{c,t-1}y_{c,t}^\top.
+\end{align*}
+ The pairs
+$(\hat S_c, \hat M_c)$ are \iid\ across units with
+$\E[\hat S_c] = \E[\Gamma_c]$ and
+$\E[\hat M_c] = \E[\Gamma_c A_c^\top]$ (conditioning on $A_c$ and
+using stationarity). The law of large numbers over units, the
+central limit theorem under the fourth-moment assumption, the
+positive-definiteness of $\E[\Gamma_c]$, and the delta method for
+matrix inversion give \eqref{seq:pseudotrue}. For the non-cancellation claim: because $\Gamma_c$ depends on
+$A_c = A_\pool + \Delta_c$, the covariance
+$\E[\Gamma_c \Delta_c^\top] =
+\mathrm{Cov}(\Gamma_c, \Delta_c^\top)$ need not vanish, and is
+generically nonzero absent symmetry or other cancellation
+conditions; the numerical example accompanying the released code
+exhibits deviations of order $0.17$ in coefficient units at
+perturbation scale $0.35$. Continuity as the scale tends to zero
+is immediate from continuity of the discrete Lyapunov solution in
+$A_c$.
+\end{proof}
+
+\begin{proposition}[Shrinkage dominance in a normal-means model]
+\label{sthm:oracle}
+Let $\theta_c \sim \N(\mu, \tau^2)$ \iid, and
+$\hat\theta_c \mid \theta_c \sim \N(\theta_c, v)$ with $\mu$,
+$\tau^2 \geq 0$, and $v > 0$ known. Consider three estimators of
+$\theta_c$: the per-unit estimator $\hat\theta_c$, the pooled
+estimator $\mu$, and the shrinkage estimator
+$\delta_c = \mu + \tfrac{\tau^2}{\tau^2 + v}(\hat\theta_c - \mu)$.
+Their risks are
+$\E(\hat\theta_c - \theta_c)^2 = v$,
+$\E(\mu - \theta_c)^2 = \tau^2$, and
+$\E(\delta_c - \theta_c)^2 = \tfrac{\tau^2 v}{\tau^2 + v}$.
+Hence $\delta_c$ strictly dominates both alternatives whenever
+$\tau^2 > 0$, and its risk equals the pooled risk iff
+$\tau^2 = 0$.
+\end{proposition}
+
+\begin{proof}
+The three risk expressions are direct computations under the
+model; the final one is the standard conjugate posterior-mean
+risk. For $\tau^2, v > 0$,
+$\tfrac{\tau^2 v}{\tau^2 + v} < \min(\tau^2, v)$ since each
+factor $\tfrac{v}{\tau^2+v}$ and $\tfrac{\tau^2}{\tau^2+v}$ is
+strictly below one. Equality with $\tau^2$ at $\tau^2 = 0$ is
+immediate; indeed at $\tau^2 = 0$ the shrinkage and pooled
+estimators coincide identically.
+\end{proof}
+
+This scalar proposition is the per-entry idealization of
+hierarchical shrinkage with known scale and known prior mean; it
+does not account for estimating either from data, for
+matrix-valued shrinkage under non-isotropic covariances, or for
+the neural parameterization. Its role is to identify \emph{true}
+dispersion $\tau^2$ as the quantity on which the promise of
+hierarchy rests.
+
+\begin{proposition}[Unit-constant regressors in pooled
+regression]
+\label{sthm:spurious}
+Let $(x_{c,t-1}, z_c, y_{c,t})$ have finite second moments under
+the pooled (marginal-over-units) distribution, with $z_c$
+constant within units. Suppose the within-unit effect of $z$ on
+$y$ is zero, and the pooled partial covariance of $z_c$ and
+$y_{c,t}$ given $x_{c,t-1}$ is nonzero (as holds generically when
+$z_c$ correlates with unit means of $y$ not fully mediated by
+$x_{c,t-1}$). Then the unique population least-squares coefficient
+on $z$ in the pooled regression of $y_{c,t}$ on
+$(x_{c,t-1}, z_c)$ is nonzero.
+\end{proposition}
+
+\begin{proof}
+With a nonsingular second-moment matrix of $(x_{c,t-1}, z_c)$,
+the population least-squares coefficient on $z$ equals the
+partial covariance of $z$ and $y$ given $x$ divided by the
+partial variance of $z$ given $x$, both under the pooled
+distribution; the numerator is nonzero by assumption and the
+denominator positive by nondegeneracy.
+\end{proof}
+
+For a unit-constant regressor all identifying variation is
+cross-sectional, so the nonzero coefficient reflects between-unit
+prediction, not a temporal effect---which is exactly the hazard
+for causal readings of pooled models. Empirically, pooled
+additive neural scores inherit this behavior; the ICC-masking
+device zeroes such components by construction (a design property,
+not a statistical result).
+
+
+\section{Task 1: Per-Condition and Per-Cell Accuracy}
+\label{s:task1}
+
+Table~\ref{tab:heldout} gives held-out regime recovery by condition
+for the raw and corrected recipes (main text, Section~5.2);
+Table~\ref{tab:percell} breaks the corrected recipe's accuracy down
+by generating cell.
+
+\begin{table}[t]
+\caption{Task 1: held-out recovery of the generating regime,
+raw versus noise-corrected thresholds. The labels are generator
+properties (heterogeneity on/off, factor on/off). Corrected residual errors
+concentrate at $\Tc{=}15$ and are exclusively false positives on
+the heterogeneity axis.
+% source: recal_phase3_heldout.csv (verified per-tag)
+}
+\label{tab:heldout}
+\begin{tabular}{lcc}
+\toprule
+Held-out condition & Raw & Corrected \\
+\midrule
+Base geometry, fresh seeds        & 0.975 & 1.000 \\
+$\Tc{=}15$                        & 0.250 & 0.720 \\
+$\Tc{=}25$                        & 0.500 & 0.950 \\
+$\Tc{=}80$                        & 0.640 & 1.000 \\
+$C{=}25$                          & 0.960 & 0.985 \\
+$C{=}100$                         & 0.990 & 1.000 \\
+$N{=}8$                           & 0.880 & 1.000 \\
+Strong nonlinearity               & 0.985 & 0.990 \\
+\midrule
+Overall                           & 0.772 & 0.956 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:percell} breaks the corrected recipe's held-out
+accuracy down by condition and generating cell. The error
+structure is one-sided throughout: cells with true heterogeneity
+(B) or true joint structure (D) are recovered nearly perfectly
+under every shift, while all residual errors sit in the null
+cells (A, C) at the shortest series lengths---A at 0.58 and C at
+0.38 when $\Tc{=}15$, C at 0.80 when $\Tc{=}25$---where the
+truncation bias of the corrected index widens the null
+distribution into thresholds calibrated at $\Tc{=}40$
+(main text, Section 5.2). The two mild exceptions outside the
+length shifts (C at 0.94 under $C{=}25$ and 0.96 under strong
+nonlinearity) share the same signature: a null cell misread as
+structured, never the reverse. For estimator selection this is
+the conservative error direction---it recommends the more
+flexible estimator where the simpler one would have sufficed,
+rather than the opposite.
+
+\begin{table}[t]
+\caption{Per-cell held-out classification accuracy of the
+corrected diagnostic (cells A--D of the $2{\times}2$).
+Errors concentrate at $\Tc{=}15$ in the null cells (A, C) and
+are one-sided: null cells misread as heterogeneous.
+% source: recal_phase3_heldout.csv (computed per tag x cell)
+}
+\label{tab:percell}
+\begin{tabular}{lcccc}
+\toprule
+Held-out condition & A & B & C & D \\
+\midrule
+Base, fresh seeds   & 1.00 & 1.00 & 1.00 & 1.00 \\
+$\Tc{=}15$          & 0.58 & 1.00 & 0.38 & 0.92 \\
+$\Tc{=}25$          & 1.00 & 1.00 & 0.80 & 1.00 \\
+$\Tc{=}80$          & 1.00 & 1.00 & 1.00 & 1.00 \\
+$C{=}25$            & 1.00 & 1.00 & 0.94 & 1.00 \\
+$C{=}100$           & 1.00 & 1.00 & 1.00 & 1.00 \\
+$N{=}8$             & 1.00 & 1.00 & 1.00 & 1.00 \\
+Strong nonlinearity & 1.00 & 1.00 & 0.96 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Task 2: Leaderboard Against Two Targets}
+\label{s:task2}
+
+Table~\ref{tab:task2} scores four pre-fit statistics (and the
+cross-validated linear margin) against the realized hierarchy
+outcome of the neural estimator family and of a linear family
+(main text, Section~7.2). The linear label is built per sweep
+panel from a pooled and a per-unit empirical-Bayes-shrunk linear
+VAR fit on the first 90\% of each unit's series and compared on
+the same held-out 10\%; the shrunk model wins 40.8\% of panels
+(neural label: 43.3\%), the two labels agree on 99 of 120 panels
+($\phi = 0.64$).
+
+\begin{table}[htbp]
+\caption{Task 2 leaderboard: AUC against the realized hierarchy
+outcome of two estimator families on the frozen sweep
+(120 replications). The margin's 0.963 on the linear target is a
+linear-model quantity predicting a linear-model outcome.
+% source: rebuttal/extensions_summary.json (e3_linear),
+% rebuttal/task2_linear_target.csv
+}
+\label{tab:task2}
+\begin{tabular}{lcc}
+\toprule
+Statistic & Neural target & Linear target \\
+\midrule
+$\SNR$ (reference)          & 0.904 & 0.910 \\
+$\Tc \cdot \SNR$            & 0.787 & 0.908 \\
+$\BVnc$ alone               & 0.828 & 0.718 \\
+CV linear margin            & 0.827 & 0.963 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Paired bootstrap over the 120 replications (10,000 draws): $\SNR$
+AUC 0.904 (95\% interval 0.837 to 0.959) against the neural
+target and 0.910 (0.835 to 0.969) against the linear target; the
+cross-validated selector 0.827 (0.740 to 0.904) against the neural
+target; paired difference $+0.077$ (0.014 to 0.149).
+% source: rebuttal/uncertainty_summary.json (task2)
+
+\section{Democracy Panel: Additional Tables and Figure}
+\label{s:vdem}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\linewidth]{fig_vdem_bv_decomposition.png}
+\caption{Observed dispersion (raw $\BV$), its sampling-noise
+floor, and the corrected estimate $\BVnc$, by region. Dashed:
+the transferred $\BVnc$ threshold.
+% source: vdem_diagnostics/fig_vdem_bv_decomposition.png
+}
+\label{fig:vdemdecomp}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Hierarchy benefit by region: held-out MSE gap of
+H-NAVAR versus Pool~B (negative: H-NAVAR better) and per-country
+win rate, pooled over three seeds ($n$ country-seed
+observations).
+% source: recomputed from frozen per-seed democracy_results.csv
+}
+\label{tab:vdemoutcome}
+\begin{tabular}{lrrr}
+\toprule
+Region & $n$ & gap vs.\ Pool~B & win rate \\
+\midrule
+OECD               &  84 & $-0.095$ & 0.964 \\
+Non-OECD non-SSA   & 147 & $-0.035$ & 0.782 \\
+Sub-Saharan Africa & 105 & $+0.007$ & 0.533 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Dependence index under front-aligned and calendar-aligned
+residual pairs, with delete-one-country jackknife standard
+errors. Threshold 0.080. Calendar alignment is the recipe's rule
+(main text, Section~5.3); front alignment is shown for contrast.
+% source: rebuttal/vdem_crc_alignment.csv
+}
+\label{tab:align}
+\begin{tabular}{lcccc}
+\toprule
+Region & raw, front & $\CRCnc$, front (SE) & raw, calendar & $\CRCnc$, calendar (SE) \\
+\midrule
+Full panel         & 0.144 & 0.0444 (0.0014) & 0.180 & 0.0605 (0.0024) \\
+OECD               & 0.110 & 0.0488 (0.0104) & 0.140 & 0.0716 (0.0136) \\
+Non-OECD non-SSA   & 0.158 & 0.0476 (0.0027) & 0.194 & 0.0612 (0.0031) \\
+Sub-Saharan Africa & 0.150 & 0.0465 (0.0026) & 0.194 & 0.0697 (0.0065) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Noise-floor plug-in sensitivity: least-squares (OLS)
+versus Newey--West (HAC, lag 2) sampling variances inside the
+floor, with the entry set held fixed; raw $\BV$ is unchanged by
+construction.
+% source: rebuttal/vdem_hac_groups.csv
+}
+\label{tab:hac}
+\begin{tabular}{lccccc}
+\toprule
+Region & raw $\BV$ & floor, OLS & floor, HAC & $\BVnc$, OLS & $\BVnc$, HAC \\
+\midrule
+Full panel         & 0.585 & 0.365 & 0.290 & 0.441 & 0.502 \\
+OECD               & 0.370 & 0.247 & 0.235 & 0.259 & 0.271 \\
+Non-OECD non-SSA   & 0.610 & 0.372 & 0.288 & 0.457 & 0.527 \\
+Sub-Saharan Africa & 0.601 & 0.404 & 0.303 & 0.416 & 0.510 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Pre-registered contrasts with stratified country-bootstrap 95\%
+intervals (5,000 draws): corrected dispersion, SSA minus
+non-OECD, $-0.040$ $[-0.150, 0.071]$; raw dispersion, SSA minus
+non-OECD, $-0.008$ $[-0.120, 0.095]$; noise floor, SSA minus OECD,
+$+0.156$ $[0.092, 0.217]$; noise floor, SSA minus non-OECD,
+$+0.031$ $[-0.026, 0.084]$.
+% source: rebuttal/uncertainty_summary.json, alignment_summary.json
+
+\section{Mixed-Panel Study and Sweep Plane}
+\label{s:studym}
+
+Table~\ref{tab:studym} reports the mixed-panel study's per-arm
+means, with the paired contrasts visualized in
+Figure~\ref{fig:studym}. Three patterns organize the table.
+First, within the homogeneous controls the hierarchy's benefit
+grows with series length (gaps $-0.016$, $-0.115$, $-0.130$ and
+win rates 0.48, 0.59, 0.76 at $\Tc = 25, 40, 80$), consistent
+with the sweep of main-text Section 7.1. Second, the mixed
+panel's blocks track their homogeneous counterparts rather than
+degrading---the short block's gap is, if anything, more negative
+inside the mixed panel ($-0.082$ against $-0.016$)---which is the
+per-arm view of the null primary contrast in
+main-text Section 7.3. Third, the learned scale and the fitted
+delta magnitudes decrease monotonically with series length in the
+homogeneous arms ($\tau^2 = 0.881, 0.828, 0.777$;
+$|\delta| = 0.258, 0.206, 0.156$) under identical true
+dispersion, while the mixed panel learns a single intermediate
+scale ($\tau^2 = 0.824$): the noise-inflation observation of
+main-text Section 7.4, visible here at the arm level.
+
+\begin{table}[htbp]
+\caption{Mixed-panel study: per-arm $\times$ block means over
+eight replications. Gap is H-NAVAR minus Pool~B held-out MSE
+(negative: hierarchy better); $\tau^2$ is the learned scale.
+% source: studyM_results.csv (canonical run)
+}
+\label{tab:studym}
+\begin{tabular}{llrrrr}
+\toprule
+Arm & Block & Gap & Win & $|\delta|$ & $\tau^2$ \\
+\midrule
+homog.\ 25 & $\Tc{=}25$ & $-0.016$ & 0.48 & 0.258 & 0.881 \\
+homog.\ 40 & $\Tc{=}40$ & $-0.115$ & 0.59 & 0.206 & 0.828 \\
+homog.\ 80 & $\Tc{=}80$ & $-0.130$ & 0.76 & 0.156 & 0.777 \\
+mixed      & $\Tc{=}25$ & $-0.082$ & 0.56 & 0.241 & 0.824 \\
+mixed      & $\Tc{=}40$ & $-0.085$ & 0.70 & 0.190 & 0.824 \\
+mixed      & $\Tc{=}80$ & $-0.104$ & 0.73 & 0.183 & 0.824 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\linewidth]{fig_studyM_contrast.png}
+\caption{Shared-prior contrast: per-block hierarchy gap inside
+the mixed panel minus the homogeneous control (positive: worse
+inside the mixed panel). All blocks are null.
+% source: paper_figures/fig_studyM_contrast.png
+}
+\label{fig:studym}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\linewidth]{fig_tcbv_plane.png}
+\caption{The sweep in the $(\Tc, \BVnc)$ plane, replications
+colored by hierarchy win/loss, with the democracy panel's
+regions overlaid.
+% source: paper_figures/fig_tcbv_plane.png
+}
+\label{fig:plane}
+\end{figure}
+
+\section{Second Panel: Full Estimator Contrasts}
+\label{s:rv}
+
+Per-seed means of held-out one-step MSE on the log-volatility
+scale (eight indices; seeds 42, 123, 7): raw panel, Pool~A 0.0880,
+0.0887, 0.0891; Pool~B 0.1019, 0.1078, 0.1068; H-NAVAR 0.0912,
+0.0921, 0.0914; cold-start 0.0882, 0.0880, 0.0884; learned
+$\tau^2$ 1.83, 2.13, 2.22. Demeaned panel, Pool~A 0.0821, 0.0822,
+0.0820; Pool~B 0.0848, 0.0841, 0.0839; H-NAVAR 0.0830, 0.0825,
+0.0825; cold-start 0.0840, 0.0840, 0.0840; $\tau^2$ 1.17, 1.06,
+1.07. Win rates of H-NAVAR over its own Pool~B across the 24
+index-seed observations: 0.708 (raw), 0.375 (demeaned; 3 of 8
+indices in every seed).
+
+Oracle-factor diagnostic (demeaned panel, realized rather than
+forecast common mean added back; not a feasible forecast): Pool~A
+0.0473, Pool~B 0.0490, H-NAVAR 0.0476, cold-start 0.0486. The
+one-step forecast of the common mean itself has MSE 0.0349
+against its realized value; the common mean alone, used as the
+forecast for every index, has MSE 0.1033.
+% source: camera_ready/second_panel/second_panel_estimator_summary.json
+
+\begin{table}[htbp]
+\caption{Second panel: contrasts of held-out MSE (first arm minus
+second; negative: first better) with 95\% percentile intervals
+from a synchronized moving-block bootstrap over the 262 holdout
+dates (10,000 draws, block length 16), and whether the interval
+excludes zero at block lengths 5, 16, and 30.
+% source: camera_ready/second_panel/bootstrap_contrasts.csv
+}
+\label{tab:rvcontrasts}
+\begin{tabular}{llrlccc}
+\toprule
+First arm & Second arm & Diff. & 95\% interval & $B{=}5$ & $B{=}16$ & $B{=}30$ \\
+\midrule
+Demeaned Pool~A  & raw Pool~A       & $-0.0065$ & $[-0.0090,\,-0.0035]$ & yes & yes & yes \\
+Demeaned Pool~A  & raw H-NAVAR      & $-0.0095$ & $[-0.0143,\,-0.0036]$ & yes & yes & yes \\
+Demeaned Pool~A  & raw cold         & $-0.0061$ & $[-0.0088,\,-0.0030]$ & yes & yes & yes \\
+Demeaned Pool~A  & demeaned H-NAVAR & $-0.0005$ & $[-0.0018,\,+0.0011]$ & no  & no  & no  \\
+Demeaned Pool~A  & demeaned cold    & $-0.0019$ & $[-0.0034,\,+0.0002]$ & yes & no  & no  \\
+Demeaned Pool~A  & demeaned Pool~B  & $-0.0022$ & $[-0.0042,\,+0.0001]$ & yes & no  & no  \\
+Demeaned H-NAVAR & demeaned Pool~B  & $-0.0016$ & $[-0.0030,\,-0.0003]$ & yes & yes & yes \\
+Raw H-NAVAR      & raw Pool~B       & $-0.0140$ & $[-0.0206,\,-0.0052]$ & yes & yes & yes \\
+Raw H-NAVAR      & raw Pool~A       & $+0.0030$ & $[-0.0006,\,+0.0058]$ & yes & no  & no  \\
+Raw cold         & raw Pool~A       & $-0.0004$ & $[-0.0011,\,+0.0005]$ & no  & no  & no  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
